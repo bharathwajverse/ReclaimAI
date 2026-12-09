@@ -394,10 +394,11 @@ class FirestoreDataStore implements DataStore {
     const snap = await this.db
       .collection('matches')
       .where('lostReportId', '==', lostReportId)
-      .where('foundReportId', '==', foundReportId)
-      .limit(1)
       .get();
-    return snap.empty ? null : (snap.docs[0].data() as MatchRecord);
+    const found = snap.docs
+      .map((d) => d.data() as MatchRecord)
+      .find((m) => m.foundReportId === foundReportId);
+    return found || null;
   }
 
   async createClaim(claim: ClaimRecord) {
@@ -520,13 +521,14 @@ class FirestoreDataStore implements DataStore {
   }
 
   async createNotificationIfNotExists(notification: NotificationRecord) {
-    const existing = await this.db
+    const snap = await this.db
       .collection('notifications')
       .where('userId', '==', notification.userId)
-      .where('dedupeKey', '==', notification.dedupeKey)
-      .limit(1)
       .get();
-    if (!existing.empty) return false;
+    const alreadyExists = snap.docs.some(
+      (d) => (d.data() as NotificationRecord).dedupeKey === notification.dedupeKey
+    );
+    if (alreadyExists) return false;
     await this.db.collection('notifications').doc(notification.id).set(notification);
     return true;
   }
