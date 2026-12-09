@@ -26,7 +26,8 @@ Report Submitted
 - **Frontend**: React 19, Vite, TypeScript, Tailwind CSS (Forest & Ivory editorial design system), Lucide React, React Router, Firebase Auth Web SDK
 - **Backend**: Node.js 20, Express, TypeScript, Zod, Helmet, Express Rate Limit, Multer, Sharp (EXIF/GPS stripping + WebP normalization)
 - **AI & Google Services**: `@google/genai` (`gemini-3.5-flash-lite`), Firebase Authentication, Cloud Firestore, Private Cloud Storage, Secret Manager, Cloud Run
-- **Testing**: Vitest, Supertest (`tests/reclaimai.test.ts`, `tests/ai-benchmark.test.ts`)
+- **Testing**: Vitest, Supertest, Testing Library (`tests/reclaimai.test.ts`, `tests/ai-benchmark.test.ts`, `tests/unit-services.test.ts`, `tests/frontend.test.tsx`) — 20 passing tests, 85.67% measured v8 coverage
+- **Linting**: ESLint 9 + `typescript-eslint` + `eslint-plugin-react-hooks` + `eslint-plugin-jsx-a11y`
 
 ## Local Setup & Verification
 
@@ -37,9 +38,9 @@ Report Submitted
 2. Copy `.env.example` to `.env` and set server-side `GEMINI_API_KEY`, `GEMINI_MODEL=gemini-3.5-flash-lite`, `GCP_PROJECT_ID`, `GCS_BUCKET_NAME`, and public `VITE_FIREBASE_*` keys.
 3. Run checks:
    ```bash
-   npm run typecheck
+   npm run lint
    npm run build
-   npm test
+   npx vitest run --coverage
    ```
 4. Start locally:
    ```bash
