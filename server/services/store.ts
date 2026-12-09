@@ -1,5 +1,5 @@
-import { initializeApp, getApps, applicationDefault } from 'firebase-admin/app';
 import { getFirestore, type Firestore } from 'firebase-admin/firestore';
+import { getFirebaseAdminApp } from './firebaseAdmin.js';
 import type {
   AgentLogRecord,
   ClaimRecord,
@@ -64,17 +64,6 @@ export interface DataStore {
 
   addAgentLog(log: AgentLogRecord): Promise<void>;
   listAgentLogs(limit?: number, isDemo?: boolean): Promise<AgentLogRecord[]>;
-}
-
-function getFirebaseAdminApp() {
-  const config = loadConfig();
-  if (getApps().length === 0) {
-    initializeApp({
-      credential: applicationDefault(),
-      projectId: config.gcpProjectId || undefined,
-    });
-  }
-  return getApps()[0];
 }
 
 class MemoryDataStore implements DataStore {

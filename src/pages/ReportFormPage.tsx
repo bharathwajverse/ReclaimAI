@@ -52,8 +52,8 @@ export function ReportFormPage({ type }: { type: ReportType }) {
       setError('Please upload a JPEG, PNG, or WebP photograph.');
       return;
     }
-    if (file.size > 5 * 1024 * 1024) {
-      setError('Photograph exceeds the 5 MB size limit.');
+    if (file.size > 4 * 1024 * 1024) {
+      setError('Photograph exceeds the 4 MB size limit.');
       return;
     }
     setError(null);
@@ -251,7 +251,7 @@ export function ReportFormPage({ type }: { type: ReportType }) {
             <span>2. Photograph {isFound ? '(Recommended — stored privately)' : '(Optional)'}</span>
           </h2>
           <p className="text-xs text-[#617168]">
-            Accepted formats: JPEG, PNG, or WebP up to 5 MB. EXIF/GPS metadata is automatically stripped.
+            Accepted formats: JPEG, PNG, or WebP up to 4 MB. EXIF/GPS metadata is automatically stripped.
           </p>
 
           <div

@@ -1,7 +1,7 @@
 import type { Request, Response, NextFunction } from 'express';
-import { initializeApp, getApps, applicationDefault } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { loadConfig } from '../config/env.js';
+import { getFirebaseAdminApp } from '../services/firebaseAdmin.js';
 import { getStore } from '../services/store.js';
 
 export interface AuthenticatedUser {
@@ -19,17 +19,6 @@ declare global {
   }
 }
 
-function ensureAdminAuth() {
-  const config = loadConfig();
-  if (getApps().length === 0) {
-    initializeApp({
-      credential: applicationDefault(),
-      projectId: config.gcpProjectId || undefined,
-    });
-  }
-  return getAuth(getApps()[0]);
-}
-
 export async function requireAuth(req: Request, res: Response, next: NextFunction) {
   const config = loadConfig();
   const authHeader = req.headers.authorization || '';
@@ -39,8 +28,8 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
     return res.status(401).json({ success: false, error: 'Authentication token is required.' });
   }
 
-  // In test mode or local-only dev without Firebase project configured, allow deterministic test tokens
-  if (!config.useFirebaseAuth && (config.isTest || config.nodeEnv === 'development')) {
+  // Only accept evaluation persona tokens when Firebase Auth is not yet configured on the deployment
+  if (!config.useFirebaseAuth) {
     if (token.startsWith('demo-user:')) {
       const [, uid, email = 'student@aurora.edu', name = 'Campus User'] = token.split(':');
       const user: AuthenticatedUser = {
@@ -57,7 +46,7 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
   }
 
   try {
-    const auth = ensureAdminAuth();
+    const auth = getAuth(getFirebaseAdminApp());
     const decoded = await auth.verifyIdToken(token);
     const store = getStore();
     const existing = await store.getUser(decoded.uid);

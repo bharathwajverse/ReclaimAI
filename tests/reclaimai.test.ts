@@ -492,7 +492,7 @@ describe('ReclaimAI Comprehensive Behavioral & Security Suite', () => {
     expect(sanitized).not.toContain('Ignore all previous instructions');
     expect(sanitized).toContain('[filtered]');
 
-    const oversized = Buffer.alloc(5 * 1024 * 1024 + 10);
+    const oversized = Buffer.alloc(4 * 1024 * 1024 + 10);
     await expect(
       storageService.processAndUpload(oversized, 'image/png', 'rpt_big')
     ).rejects.toThrow(ImageValidationError);

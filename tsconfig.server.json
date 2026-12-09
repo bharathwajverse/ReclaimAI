@@ -11,5 +11,5 @@
     "resolveJsonModule": true,
     "noEmitOnError": true
   },
-  "include": ["server/**/*.ts", "shared/**/*.ts"]
+  "include": ["server/**/*.ts", "shared/**/*.ts", "api/**/*.ts"]
 }

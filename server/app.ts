@@ -35,7 +35,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 5 * 1024 * 1024 },
+  limits: { fileSize: 4 * 1024 * 1024 },
 });
 
 const CreateReportSchema = z.object({
@@ -608,7 +608,7 @@ export function createApp() {
     if (err instanceof multer.MulterError) {
       return res.status(400).json({
         success: false,
-        error: err.code === 'LIMIT_FILE_SIZE' ? 'Uploaded image exceeds the 5 MB limit.' : 'Invalid file upload.',
+        error: err.code === 'LIMIT_FILE_SIZE' ? 'Uploaded image exceeds the 4 MB limit.' : 'Invalid file upload.',
       });
     }
     return res.status(500).json({
