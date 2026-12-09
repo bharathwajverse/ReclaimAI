@@ -24,39 +24,6 @@ interface DemoPayload {
   agentLogs: AgentLogRecord[];
 }
 
-function SyntheticHeadphonesIllustration({ variant }: { variant: 'lost' | 'found' }) {
-  return (
-    <svg
-      viewBox="0 0 180 120"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      role="img"
-      aria-label={
-        variant === 'lost'
-          ? 'Illustration of matte black Sony headphones'
-          : 'Illustration of headphones inside grey hard case'
-      }
-      className="h-28 w-full rounded-lg bg-[#F7F7F2]"
-    >
-      <rect width="180" height="120" rx="8" fill={variant === 'lost' ? '#F7F7F2' : '#EFEFE8'} />
-      {variant === 'found' && (
-        <rect x="34" y="24" width="112" height="72" rx="22" fill="#D8DDD3" stroke="#9AA495" strokeWidth="2" />
-      )}
-      <path
-        d="M58 72V56C58 38.3269 72.3269 24 90 24C107.673 24 122 38.3269 122 56V72"
-        stroke="#17251F"
-        strokeWidth="6"
-        strokeLinecap="round"
-      />
-      <rect x="48" y="64" width="18" height="30" rx="8" fill="#153F35" />
-      <rect x="114" y="64" width="18" height="30" rx="8" fill="#153F35" />
-      {variant === 'found' && (
-        <path d="M72 82C80 88 100 88 108 82" stroke="#153F35" strokeWidth="2.5" strokeLinecap="round" />
-      )}
-    </svg>
-  );
-}
-
 export function LandingPage() {
   const [demo, setDemo] = useState<DemoPayload | null>(null);
   const [showDemo, setShowDemo] = useState(false);
@@ -79,14 +46,17 @@ export function LandingPage() {
             <BrandMark />
           </Link>
 
-          <nav aria-label="Public navigation" className="hidden items-center gap-7 text-sm font-medium text-[#617168] md:flex">
-            <a href="#how-it-works" className="transition-colors hover:text-[#153F35]">
+          <nav
+            aria-label="Public navigation"
+            className="hidden items-center gap-7 text-sm font-medium text-[#526259] md:flex"
+          >
+            <a href="#how-it-works" className="transition-colors duration-150 hover:text-[#153F35]">
               How it works
             </a>
-            <Link to="/report-lost" className="transition-colors hover:text-[#153F35]">
+            <Link to="/report-lost" className="transition-colors duration-150 hover:text-[#153F35]">
               Find an item
             </Link>
-            <a href="#technology" className="transition-colors hover:text-[#153F35]">
+            <a href="#technology" className="transition-colors duration-150 hover:text-[#153F35]">
               Our technology
             </a>
           </nav>
@@ -94,13 +64,13 @@ export function LandingPage() {
           <div className="hidden items-center gap-3 md:flex">
             <Link
               to="/auth"
-              className="rounded-lg px-3.5 py-2 text-sm font-semibold text-[#17251F] transition-colors hover:bg-[#F0F2EB]"
+              className="rounded-lg px-3.5 py-2 text-sm font-semibold text-[#17251F] transition-colors duration-150 hover:bg-[#F0F2EB]"
             >
               Sign in
             </Link>
             <Link
               to="/auth"
-              className="inline-flex h-10 items-center gap-1.5 rounded-[10px] bg-[#153F35] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#0F3028]"
+              className="inline-flex h-10 items-center gap-1.5 rounded-[10px] bg-[#153F35] px-4 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#0F3028]"
             >
               Get started
             </Link>
@@ -149,33 +119,35 @@ export function LandingPage() {
       </header>
 
       <main>
-        {/* Hero */}
-        <section className="mx-auto max-w-[1280px] px-4 py-12 sm:px-6 lg:px-8 lg:py-20">
-          <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
-            <div className="lg:col-span-6">
+        {/* Editorial Studio Hero */}
+        <section className="mx-auto max-w-[1280px] px-4 py-10 sm:px-6 lg:px-8 lg:py-16">
+          <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
+            <div className="lg:col-span-5">
               <span className="inline-flex items-center gap-2 rounded-full border border-[#DDE2D8] bg-[#F0F2EB] px-3 py-1 text-xs font-semibold text-[#153F35]">
-                Intelligent item recovery
+                Campus Recovery Studio
               </span>
-              <h1 className="mt-5 font-display text-4xl font-extrabold leading-[1.08] tracking-tight text-[#17251F] sm:text-5xl lg:text-[62px]">
-                Lost doesn&apos;t mean gone.
+              <h1 className="mt-5 font-display text-4xl font-extrabold leading-[1.06] tracking-tight text-[#17251F] sm:text-5xl lg:text-[60px]">
+                Lost doesn&apos;t
+                <br />
+                mean gone.
               </h1>
-              <p className="mt-5 max-w-xl text-base leading-relaxed text-[#617168] sm:text-lg">
+              <p className="mt-5 max-w-md text-base leading-relaxed text-[#526259] sm:text-lg">
                 Find what matters with an intelligent recovery system that connects belongings to their owners.
               </p>
 
-              <div className="mt-8 flex flex-wrap items-center gap-3.5">
+              <div className="mt-8 flex flex-wrap items-center gap-3">
                 <Link
                   to="/report-lost"
-                  className="inline-flex h-12 items-center gap-2 rounded-[10px] bg-[#153F35] px-6 text-sm font-semibold text-white transition-colors hover:bg-[#0F3028]"
+                  className="inline-flex h-12 items-center gap-2 rounded-[10px] bg-[#153F35] px-5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#0F3028]"
                 >
                   <span>Report a lost item</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
                 <Link
                   to="/report-found"
-                  className="inline-flex h-12 items-center rounded-[10px] border border-[#DDE2D8] bg-white px-6 text-sm font-semibold text-[#17251F] transition-colors hover:bg-[#F0F2EB]"
+                  className="inline-flex h-12 items-center rounded-[10px] border border-[#DDE2D8] bg-white px-5 text-sm font-semibold text-[#17251F] transition-colors duration-150 hover:bg-[#F0F2EB]"
                 >
-                  I found something
+                  Report a found item
                 </Link>
               </div>
 
@@ -183,78 +155,60 @@ export function LandingPage() {
                 <button
                   type="button"
                   onClick={() => setShowDemo((v) => !v)}
-                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#153F35] underline decoration-[#D5EBAC] decoration-2 underline-offset-4 hover:text-[#0F3028]"
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#153F35] underline decoration-[#D5EBAC] decoration-2 underline-offset-4 transition-colors duration-150 hover:text-[#0F3028]"
                 >
                   {showDemo ? 'Hide interactive demo' : 'Explore an interactive demo'}
                 </button>
               </div>
             </div>
 
-            {/* Right Product Preview */}
-            <div className="lg:col-span-6">
-              <div className="rounded-2xl border border-[#DDE2D8] bg-[#F0F2EB] p-5 sm:p-6">
-                <div className="flex flex-wrap items-center justify-between gap-2 pb-4">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#D5EBAC] px-3 py-1 text-xs font-semibold text-[#153F35]">
-                    Synthetic Demo Case
-                  </span>
-                  <span className="font-mono text-xs tabular-nums text-[#617168]">
-                    Case #RCL-DEMO-01
-                  </span>
-                </div>
+            {/* Studio Still-Life + Anchored Legible Evidence Preview */}
+            <div className="lg:col-span-7">
+              <div className="relative overflow-hidden rounded-2xl border border-[#DDE2D8] bg-[#F0F2EB] shadow-[0_24px_60px_-18px_rgba(21,63,53,0.16)]">
+                <img
+                  src="/hero-studio.webp"
+                  alt="Canvas backpack, matte black wireless headphones, sage clothbound notebook, and brass keys with a forest-green leather tag arranged on warm travertine stone"
+                  width={1200}
+                  height={900}
+                  fetchPriority="high"
+                  className="aspect-[4/3] w-full object-cover"
+                />
 
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <div className="rounded-xl border border-[#DDE2D8] bg-white p-3.5">
-                    <div className="mb-2 flex items-center justify-between">
-                      <span className="text-xs font-semibold text-[#617168]">Lost report</span>
-                      <StatusBadge status="matched" />
-                    </div>
-                    <SyntheticHeadphonesIllustration variant="lost" />
-                    <div className="mt-2.5 text-sm font-bold text-[#17251F]">
-                      Sony WH-1000XM5
-                    </div>
-                    <div className="mt-0.5 text-xs text-[#617168]">
-                      Central Library 2F • Matte Black
-                    </div>
+                {/* Layered Evidence Card positioned in the clean left negative space on desktop, stacked below on mobile */}
+                <div className="border-t border-[#DDE2D8] bg-white/95 p-4 backdrop-blur-sm lg:absolute lg:bottom-5 lg:left-5 lg:w-[300px] lg:rounded-xl lg:border lg:shadow-[0_12px_32px_-8px_rgba(23,37,31,0.18)]">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center rounded-full bg-[#D5EBAC] px-2.5 py-0.5 text-[11px] font-semibold text-[#153F35]">
+                      Synthetic Demo
+                    </span>
+                    <span className="font-mono text-[11px] tabular-nums text-[#526259]">
+                      #RCL-DEMO-01
+                    </span>
                   </div>
 
-                  <div className="rounded-xl border border-[#DDE2D8] bg-white p-3.5">
-                    <div className="mb-2 flex items-center justify-between">
-                      <span className="text-xs font-semibold text-[#153F35]">Found report</span>
-                      <StatusBadge status="verification_pending" />
-                    </div>
-                    <SyntheticHeadphonesIllustration variant="found" />
-                    <div className="mt-2.5 text-sm font-bold text-[#17251F]">
-                      Headphones in Case
-                    </div>
-                    <div className="mt-0.5 text-xs text-[#617168]">
-                      Quiet Reading Room • Sony
-                    </div>
-                  </div>
-                </div>
-
-                <div className="mt-4 rounded-xl border border-[#DDE2D8] bg-white p-4">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <div className="text-xs font-semibold text-[#617168]">
-                        Match score — not proof of ownership
+                  <div className="mt-2.5 flex items-baseline justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="truncate text-sm font-bold text-[#17251F]">
+                        Sony WH-1000XM5
                       </div>
-                      <div className="mt-0.5 text-sm font-bold text-[#17251F]">
-                        Visual, semantic, location &amp; timeline fusion
+                      <div className="truncate text-xs text-[#526259]">
+                        Central Library • Matte Black
                       </div>
                     </div>
-                    <div className="font-display text-2xl font-extrabold tabular-nums text-[#153F35]">
-                      {demoMatch ? `${demoMatch.breakdown.overallScore}%` : '62%'}
+                    <div className="shrink-0 text-right">
+                      <div className="font-display text-2xl font-extrabold tabular-nums text-[#153F35]">
+                        {demoMatch ? `${demoMatch.breakdown.overallScore}%` : '63%'}
+                      </div>
                     </div>
                   </div>
-                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#DDE2D8] pt-3 text-xs">
-                    <span className="inline-flex items-center gap-1.5 font-medium text-[#236344]">
-                      <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                      Confidential question verified before handover
-                    </span>
-                    <span className="inline-flex items-center gap-1 font-semibold text-[#153F35]">
-                      <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-                      Private evidence hidden
-                    </span>
+
+                  <div className="mt-2.5 border-t border-[#DDE2D8] pt-2.5 text-[11px] text-[#526259]">
+                    <div className="font-medium text-[#17251F]">
+                      Match score — not proof of ownership
+                    </div>
+                    <div className="mt-1 flex items-center gap-1.5 font-semibold text-[#236344]">
+                      <Lock className="h-3 w-3 shrink-0" aria-hidden="true" />
+                      <span>Private markings verified before handover</span>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -264,12 +218,15 @@ export function LandingPage() {
 
         {/* Expandable Interactive Demo Details */}
         {showDemo && demo && (
-          <section aria-label="Interactive synthetic demo details" className="mx-auto max-w-[1280px] px-4 pb-14 sm:px-6 lg:px-8">
-            <div className="rounded-2xl border border-[#DDE2D8] bg-white p-6">
+          <section
+            aria-label="Interactive synthetic demo details"
+            className="mx-auto max-w-[1280px] px-4 pb-14 sm:px-6 lg:px-8"
+          >
+            <div className="rounded-2xl border border-[#DDE2D8] bg-white p-5 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#DDE2D8] pb-4">
                 <div>
-                  <span className="rounded-full bg-[#FFF1D6] px-2.5 py-0.5 text-xs font-semibold text-[#805716]">
-                    Isolated Synthetic Demo — Separate from live user data
+                  <span className="inline-block rounded-full bg-[#FFF1D6] px-2.5 py-0.5 text-xs font-semibold text-[#805716]">
+                    Isolated Synthetic Demo
                   </span>
                   <h2 className="mt-2 font-display text-xl font-bold text-[#17251F]">
                     Full Investigation Walkthrough
@@ -277,7 +234,7 @@ export function LandingPage() {
                 </div>
                 <Link
                   to="/auth"
-                  className="rounded-lg bg-[#153F35] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0F3028]"
+                  className="rounded-lg bg-[#153F35] px-4 py-2 text-xs font-semibold text-white transition-colors duration-150 hover:bg-[#0F3028]"
                 >
                   Open live workspace
                 </Link>
@@ -286,14 +243,14 @@ export function LandingPage() {
               <div className="mt-5 grid gap-4 md:grid-cols-3">
                 {demo.reports.slice(0, 2).map((r) => (
                   <div key={r.id} className="rounded-xl border border-[#DDE2D8] bg-[#F7F7F2] p-4">
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-semibold uppercase tracking-wide text-[#153F35]">
                         {r.type} report
                       </span>
                       <StatusBadge status={r.status} />
                     </div>
                     <h3 className="mt-2 text-sm font-bold text-[#17251F]">{r.itemName}</h3>
-                    <p className="mt-1 text-xs text-[#617168]">{r.description}</p>
+                    <p className="mt-1 text-xs text-[#526259]">{r.description}</p>
                   </div>
                 ))}
 
@@ -311,7 +268,7 @@ export function LandingPage() {
               </div>
 
               <div className="mt-5 space-y-2">
-                <div className="text-xs font-semibold uppercase tracking-wider text-[#617168]">
+                <div className="text-xs font-semibold uppercase tracking-wider text-[#526259]">
                   Seeded Agent Execution Trail
                 </div>
                 {demo.agentLogs.map((log) => (
@@ -320,7 +277,7 @@ export function LandingPage() {
                     className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#DDE2D8] bg-[#F7F7F2] px-3.5 py-2 text-xs"
                   >
                     <span className="font-semibold text-[#17251F]">{log.agentName}</span>
-                    <span className="text-[#617168]">{log.resultSummary}</span>
+                    <span className="text-[#526259]">{log.resultSummary}</span>
                     <StatusBadge status={log.status} />
                   </div>
                 ))}
@@ -336,7 +293,7 @@ export function LandingPage() {
               <h2 className="font-display text-3xl font-bold tracking-tight text-[#17251F] sm:text-4xl">
                 How recovery works
               </h2>
-              <p className="mt-2 text-sm text-[#617168] sm:text-base">
+              <p className="mt-2 text-sm text-[#526259] sm:text-base">
                 Three calm, accountable steps from report to safe campus handover.
               </p>
             </div>
@@ -364,7 +321,7 @@ export function LandingPage() {
                     {step.num}
                   </div>
                   <h3 className="mt-2 font-display text-xl font-bold text-[#17251F]">{step.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[#617168]">{step.body}</p>
+                  <p className="mt-2 text-sm leading-relaxed text-[#526259]">{step.body}</p>
                 </div>
               ))}
             </div>
@@ -377,8 +334,8 @@ export function LandingPage() {
             <h2 className="font-display text-3xl font-bold tracking-tight text-[#17251F] sm:text-4xl">
               Five specialized agents working together
             </h2>
-            <p className="mt-2 text-sm text-[#617168] sm:text-base">
-              Built on Google Gemini multimodal perception, Firestore, and transactional custody controls.
+            <p className="mt-2 text-sm text-[#526259] sm:text-base">
+              Built on Google Gemini multimodal perception, Cloud Firestore, and transactional custody controls.
             </p>
           </div>
 
@@ -412,13 +369,13 @@ export function LandingPage() {
             ].map((item) => (
               <div
                 key={item.name}
-                className="rounded-xl border border-[#DDE2D8] bg-white p-5"
+                className="rounded-xl border border-[#DDE2D8] bg-white p-5 transition-colors duration-150 hover:border-[#153F35]/40"
               >
                 <div className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[#F0F2EB] text-[#153F35]">
                   <item.icon className="h-[18px] w-[18px]" aria-hidden="true" />
                 </div>
                 <h3 className="mt-3 text-base font-bold text-[#17251F]">{item.name}</h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-[#617168]">{item.desc}</p>
+                <p className="mt-1.5 text-xs leading-relaxed text-[#526259]">{item.desc}</p>
               </div>
             ))}
           </div>
@@ -449,7 +406,7 @@ export function LandingPage() {
               ].map((t) => (
                 <div key={t.title} className="rounded-xl border border-[#DDE2D8] bg-white p-4">
                   <h3 className="text-sm font-bold text-[#17251F]">{t.title}</h3>
-                  <p className="mt-1 text-xs leading-relaxed text-[#617168]">{t.desc}</p>
+                  <p className="mt-1 text-xs leading-relaxed text-[#526259]">{t.desc}</p>
                 </div>
               ))}
             </div>
@@ -458,7 +415,7 @@ export function LandingPage() {
       </main>
 
       <footer className="border-t border-[#DDE2D8] bg-[#F7F7F2] py-8">
-        <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-4 px-4 text-xs text-[#617168] sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-4 px-4 text-xs text-[#526259] sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <BrandMark showWordmark />
             <span>•</span>

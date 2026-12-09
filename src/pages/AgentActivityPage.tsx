@@ -66,43 +66,48 @@ export function AgentActivityPage() {
         </div>
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-[#DDE2D8] bg-white">
-          <table className="min-w-full divide-y divide-[#DDE2D8] text-left text-xs">
-            <thead className="bg-[#F0F2EB] text-[#617168]">
+          <table className="w-full divide-y divide-[#DDE2D8] text-left text-xs">
+            <thead className="bg-[#F0F2EB] text-[#526259]">
               <tr>
-                <th className="px-4 py-3 font-semibold">Agent</th>
-                <th className="px-4 py-3 font-semibold">Case / Entity</th>
-                <th className="px-4 py-3 font-semibold">Trigger</th>
-                <th className="px-4 py-3 font-semibold">Outcome</th>
-                <th className="px-4 py-3 font-semibold">Status</th>
-                <th className="px-4 py-3 font-semibold">Duration</th>
-                <th className="px-4 py-3 font-semibold">Timestamp</th>
+                <th className="px-3 py-3 font-semibold">Agent</th>
+                <th className="px-3 py-3 font-semibold">Case</th>
+                <th className="hidden px-3 py-3 font-semibold md:table-cell">Trigger</th>
+                <th className="px-3 py-3 font-semibold">Outcome</th>
+                <th className="px-3 py-3 font-semibold">Status</th>
+                <th className="hidden px-3 py-3 font-semibold sm:table-cell">Duration</th>
+                <th className="px-3 py-3 font-semibold text-right">Time</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#DDE2D8]">
               {logs.map((log) => (
                 <tr key={log.id} className="hover:bg-[#F7F7F2]">
-                  <td className="whitespace-nowrap px-4 py-3 font-semibold text-[#17251F]">
+                  <td className="whitespace-nowrap px-3 py-3 font-semibold text-[#17251F]">
                     <span className="inline-flex items-center gap-1.5">
                       <Activity className="h-3.5 w-3.5 text-[#153F35]" aria-hidden="true" />
                       {log.agentName}
                     </span>
                   </td>
-                  <td className="whitespace-nowrap px-4 py-3 font-mono tabular-nums text-[#617168]">
+                  <td className="whitespace-nowrap px-3 py-3 font-mono tabular-nums text-[#526259]">
                     {log.entityId}
                   </td>
-                  <td className="whitespace-nowrap px-4 py-3 text-[#617168]">{log.trigger}</td>
-                  <td className="px-4 py-3 text-[#17251F]">
+                  <td className="hidden whitespace-nowrap px-3 py-3 text-[#526259] md:table-cell">
+                    {log.trigger}
+                  </td>
+                  <td className="px-3 py-3 text-[#17251F]">
                     {log.resultSummary}
                     {log.error && <div className="mt-0.5 text-[#A83232]">Error: {log.error}</div>}
                   </td>
-                  <td className="whitespace-nowrap px-4 py-3">
+                  <td className="whitespace-nowrap px-3 py-3">
                     <StatusBadge status={log.status} />
                   </td>
-                  <td className="whitespace-nowrap px-4 py-3 tabular-nums text-[#617168]">
+                  <td className="hidden whitespace-nowrap px-3 py-3 tabular-nums text-[#526259] sm:table-cell">
                     {log.durationMs} ms
                   </td>
-                  <td className="whitespace-nowrap px-4 py-3 tabular-nums text-[#617168]">
-                    {new Date(log.createdAt).toLocaleTimeString()}
+                  <td className="whitespace-nowrap px-3 py-3 text-right tabular-nums text-[#526259]">
+                    {new Date(log.createdAt).toLocaleTimeString([], {
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    })}
                   </td>
                 </tr>
               ))}

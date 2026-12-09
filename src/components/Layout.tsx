@@ -94,7 +94,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <nav aria-label="Workspace navigation" className="flex-1 space-y-5 overflow-y-auto px-3 py-5">
         {NAV_GROUPS.map((group) => (
           <div key={group.label}>
-            <div className="mb-1.5 px-3 text-[11px] font-semibold tracking-wider text-[#617168]">
+            <div className="mb-1.5 px-3 text-[11px] font-semibold tracking-wider text-[#526259]">
               {group.label}
             </div>
             <div className="space-y-0.5">
@@ -107,7 +107,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                     `flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
                       isActive
                         ? 'bg-[#DDE7D5] font-semibold text-[#153F35]'
-                        : 'text-[#617168] hover:bg-[#E7ECE2] hover:text-[#17251F]'
+                        : 'text-[#526259] hover:bg-[#E7ECE2] hover:text-[#17251F]'
                     }`
                   }
                 >

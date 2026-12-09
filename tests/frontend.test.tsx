@@ -154,7 +154,7 @@ describe('ReclaimAI Frontend Component & Accessibility Suite', () => {
       await screen.findByRole('heading', { level: 1, name: /Lost doesn't mean gone/i })
     ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Report a lost item/i })).toHaveAttribute('href', '/report-lost');
-    expect(screen.getByRole('link', { name: /I found something/i })).toHaveAttribute('href', '/report-found');
+    expect(screen.getByRole('link', { name: /Report a found item/i })).toHaveAttribute('href', '/report-found');
     expect(screen.getByRole('button', { name: /Explore an interactive demo/i })).toBeInTheDocument();
   });
 
