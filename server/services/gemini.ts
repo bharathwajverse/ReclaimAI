@@ -234,8 +234,13 @@ class LiveGeminiGateway implements GeminiGateway {
 
       const raw = JSON.parse(response.text || '{}');
       const parsed = AssessmentSchema.parse(raw);
+      const normalizedScore =
+        parsed.score > 0 && parsed.score <= 1
+          ? Math.round(parsed.score * 100)
+          : Math.round(parsed.score);
       return {
         ...parsed,
+        score: normalizedScore,
         modelUsed: config.geminiModel,
       };
     } catch {

@@ -7,7 +7,8 @@ ReclaimAI is an AI-powered campus Lost & Found investigation and recovery platfo
 ## Repository & Deployment
 
 - **GitHub Repository**: https://github.com/bharathwajverse/ReclaimAI.git (branch: `main`)
-- **Live Cloud Run URL**: *Pending Google Cloud authentication & deployment authorization (see `EXECUTION_STATUS.md`)*
+- **Live Production Deployment (Vercel + Firestore + Gemini)**: https://reclaim-ai-lilac.vercel.app
+- **Google Cloud Run**: *Deployment config (`Dockerfile`, `.gcloudignore`) ready; blocked on `reclaimai-ce8b1` billing enablement (`UREQ_PROJECT_BILLING_NOT_FOUND`).*
 
 ## Five Collaborative Agents
 
@@ -55,4 +56,4 @@ Report Submitted
 ## Known Limitations
 
 - Notification delivery is in-app (no external email or SMS gateway is claimed or enabled).
-- Cloud Run deployment, live Firestore persistence, Firebase Email/Password Auth, private GCS bucket uploads, and Secret Manager secret injection await Google Cloud OAuth login and deployment authorization.
+- Cloud Run deployment and Firebase Identity Platform (`Email/Password`) await billing linkage on `reclaimai-ce8b1`; production currently runs on Vercel Serverless (`https://reclaim-ai-lilac.vercel.app`) backed persistently by Cloud Firestore (`reclaimai-ce8b1`, `asia-south1`) and live Gemini (`gemini-3.5-flash-lite`).
