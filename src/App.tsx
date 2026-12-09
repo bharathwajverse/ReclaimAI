@@ -1,27 +1,68 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { Layout } from './components/Layout';
 import { LandingPage } from './pages/LandingPage';
 import { AuthPage } from './pages/AuthPage';
-import { DashboardPage } from './pages/DashboardPage';
-import { ReportFormPage } from './pages/ReportFormPage';
-import { MatchesPage } from './pages/MatchesPage';
-import { MyReportsPage } from './pages/MyReportsPage';
-import { NotificationsPage } from './pages/NotificationsPage';
-import { VerificationPage } from './pages/VerificationPage';
-import { RecoveryPage } from './pages/RecoveryPage';
-import { AgentActivityPage } from './pages/AgentActivityPage';
+
+const DashboardPage = lazy(() =>
+  import('./pages/DashboardPage').then((m) => ({ default: m.DashboardPage }))
+);
+const ReportFormPage = lazy(() =>
+  import('./pages/ReportFormPage').then((m) => ({ default: m.ReportFormPage }))
+);
+const MatchesPage = lazy(() =>
+  import('./pages/MatchesPage').then((m) => ({ default: m.MatchesPage }))
+);
+const MyReportsPage = lazy(() =>
+  import('./pages/MyReportsPage').then((m) => ({ default: m.MyReportsPage }))
+);
+const NotificationsPage = lazy(() =>
+  import('./pages/NotificationsPage').then((m) => ({ default: m.NotificationsPage }))
+);
+const VerificationPage = lazy(() =>
+  import('./pages/VerificationPage').then((m) => ({ default: m.VerificationPage }))
+);
+const RecoveryPage = lazy(() =>
+  import('./pages/RecoveryPage').then((m) => ({ default: m.RecoveryPage }))
+);
+const AgentActivityPage = lazy(() =>
+  import('./pages/AgentActivityPage').then((m) => ({ default: m.AgentActivityPage }))
+);
+
+function RouteLoadingFallback() {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="flex min-h-[240px] items-center justify-center text-sm text-[#617168]"
+    >
+      Loading workspace view...
+    </div>
+  );
+}
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
   if (loading) {
-    return <div className="flex min-h-screen items-center justify-center text-sm text-slate-500">Loading session...</div>;
+    return (
+      <div
+        role="status"
+        aria-live="polite"
+        className="flex min-h-screen items-center justify-center bg-[#F7F7F2] text-sm text-[#617168]"
+      >
+        Loading session...
+      </div>
+    );
   }
   if (!user) {
     return <Navigate to="/auth" replace />;
   }
-  return <Layout>{children}</Layout>;
+  return (
+    <Layout>
+      <Suspense fallback={<RouteLoadingFallback />}>{children}</Suspense>
+    </Layout>
+  );
 }
 
 export function App() {

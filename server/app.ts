@@ -54,7 +54,14 @@ const CreateReportSchema = z.object({
   color: z.string().trim().min(2).max(60),
   brand: z.string().trim().max(60).optional().default(''),
   campusLocation: z.string().trim().min(2).max(160),
-  eventTime: z.string().trim().min(4).max(60),
+  eventTime: z
+    .string()
+    .trim()
+    .min(4)
+    .max(60)
+    .refine((val) => !Number.isNaN(Date.parse(val)), {
+      message: 'eventTime must be a valid ISO date/time string.',
+    }),
   distinguishingAttributes: z.string().trim().max(500).optional().default(''),
   confidentialDetails: z.string().trim().max(500).optional().default(''),
   hiddenMarkings: z.string().trim().max(300).optional().default(''),
