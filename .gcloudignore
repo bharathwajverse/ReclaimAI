@@ -14,3 +14,4 @@ tmp/
 EXECUTION_STATUS.md
 docs/
 README.md
+.vercel/

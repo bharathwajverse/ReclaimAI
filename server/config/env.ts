@@ -37,6 +37,8 @@ export function loadConfig(): AppConfig {
       isCloudRun
   );
 
+  const hasFirebaseClient = Boolean((process.env.VITE_FIREBASE_API_KEY || '').trim());
+
   return {
     port: Number(process.env.PORT || 8080),
     nodeEnv,
@@ -51,6 +53,6 @@ export function loadConfig(): AppConfig {
     isVercel,
     useFirestore: !isTest && Boolean(gcpProjectId) && hasExplicitCreds,
     useGcs: !isTest && Boolean(gcsBucketName) && hasExplicitCreds,
-    useFirebaseAuth: !isTest && Boolean(firebaseProjectId),
+    useFirebaseAuth: !isTest && Boolean(firebaseProjectId) && hasFirebaseClient,
   };
 }

@@ -170,7 +170,9 @@ class LiveGeminiGateway implements GeminiGateway {
         modelUsed: config.geminiModel,
         cachedAt: new Date().toISOString(),
       };
-    } catch {
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      console.error('GEMINI_ANALYZE_ERR:', msg.slice(0, 180));
       return this.fallbackPerception(input, `${config.geminiModel}-fallback`);
     }
   }
