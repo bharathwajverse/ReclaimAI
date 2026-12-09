@@ -11,6 +11,10 @@ export function setAuthTokenProvider(fn: () => Promise<string | null>) {
   tokenProvider = fn;
 }
 
+export async function getAuthToken(): Promise<string | null> {
+  return tokenProvider ? tokenProvider() : null;
+}
+
 export async function apiFetch<T>(
   path: string,
   options: RequestInit = {}

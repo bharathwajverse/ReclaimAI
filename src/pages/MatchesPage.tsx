@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { AlertTriangle, CheckCircle2, Info, ShieldCheck, X } from 'lucide-react';
 import { apiFetch } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
+import { AuthorizedImage } from '../components/AuthorizedImage';
 import { StatusBadge } from '../components/StatusBadge';
 import type { MatchRecord, Report } from '../../shared/types';
 
@@ -120,6 +121,13 @@ export function MatchesPage() {
                   <div className="mt-2 text-sm font-bold text-[#17251F]">
                     {m.lostReport?.itemName}
                   </div>
+                  {m.lostReport?.hasImage && (
+                    <AuthorizedImage
+                      reportId={m.lostReport.id}
+                      alt={`Lost item ${m.lostReport.itemName}`}
+                      className="mt-2 h-36 w-full rounded-lg border border-[#DDE2D8] bg-white object-cover"
+                    />
+                  )}
                   <div className="mt-0.5 text-xs text-[#617168]">{m.lostReport?.category}</div>
                   <p className="mt-2 text-xs leading-relaxed text-[#17251F]">
                     {m.lostReport?.description}
@@ -158,6 +166,13 @@ export function MatchesPage() {
                   <div className="mt-2 text-sm font-bold text-[#17251F]">
                     {m.foundReport?.itemName}
                   </div>
+                  {m.foundReport?.hasImage && (
+                    <AuthorizedImage
+                      reportId={m.foundReport.id}
+                      alt={`Found item ${m.foundReport.itemName}`}
+                      className="mt-2 h-36 w-full rounded-lg border border-[#DDE2D8] bg-white object-cover"
+                    />
+                  )}
                   <div className="mt-0.5 text-xs text-[#617168]">{m.foundReport?.category}</div>
                   <p className="mt-2 text-xs leading-relaxed text-[#17251F]">
                     {m.foundReport?.description}

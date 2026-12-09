@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Eye, Plus } from 'lucide-react';
 import { apiFetch } from '../lib/api';
+import { AuthorizedImage } from '../components/AuthorizedImage';
 import { StatusBadge } from '../components/StatusBadge';
 import type { Report } from '../../shared/types';
 
@@ -60,6 +61,13 @@ export function MyReportsPage() {
                 <StatusBadge status={r.status} />
               </div>
               <h2 className="mt-2 font-display text-base font-bold text-[#17251F]">{r.itemName}</h2>
+              {r.hasImage && (
+                <AuthorizedImage
+                  reportId={r.id}
+                  alt={`Uploaded photo of ${r.itemName}`}
+                  className="mt-2 h-40 w-full rounded-xl border border-[#DDE2D8] bg-[#F7F7F2] object-cover"
+                />
+              )}
               <p className="mt-1 text-xs leading-relaxed text-[#617168]">{r.description}</p>
               <div className="mt-3 text-xs text-[#617168]">
                 Location: <span className="font-medium text-[#17251F]">{r.campusLocation}</span> • Color:{' '}

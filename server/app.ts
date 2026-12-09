@@ -596,5 +596,19 @@ export function createApp() {
     });
   }
 
+  // Centralized error handler so Multer size/MIME errors and unexpected exceptions return sanitized JSON
+  app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+    if (err instanceof multer.MulterError) {
+      return res.status(400).json({
+        success: false,
+        error: err.code === 'LIMIT_FILE_SIZE' ? 'Uploaded image exceeds the 5 MB limit.' : 'Invalid file upload.',
+      });
+    }
+    return res.status(500).json({
+      success: false,
+      error: 'Internal server error.',
+    });
+  });
+
   return app;
 }
