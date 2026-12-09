@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Activity, ArrowRight } from 'lucide-react';
 import { apiFetch } from '../lib/api';
+import { EmptyState, ErrorAlert, LoadingState, PageHeader } from '../components/PageState';
 import { StatusBadge } from '../components/StatusBadge';
 import type { AgentLogRecord } from '../../shared/types';
 
@@ -25,19 +26,15 @@ export function AgentActivityPage() {
   }, []);
 
   if (loading) {
-    return <div className="py-12 text-center text-sm text-[#617168]">Loading agent activity...</div>;
+    return <LoadingState message="Loading agent activity..." />;
   }
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="font-display text-2xl font-bold text-[#17251F] sm:text-3xl">
-          Agent activity center
-        </h1>
-        <p className="mt-1 text-sm text-[#617168]">
-          Genuine observable outcomes across ReclaimAI&apos;s five coordinated agents.
-        </p>
-      </div>
+      <PageHeader
+        title="Agent activity center"
+        subtitle="Genuine observable outcomes across ReclaimAI's five coordinated agents."
+      />
 
       {/* Connected Pipeline Overview */}
       <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-[#DDE2D8] bg-white p-4">
@@ -54,28 +51,25 @@ export function AgentActivityPage() {
         ))}
       </div>
 
-      {error && (
-        <div role="alert" className="rounded-xl border border-[#F3C5C0] bg-[#FCE8E6] p-4 text-sm text-[#A83232]">
-          {error}
-        </div>
-      )}
+      <ErrorAlert message={error} />
 
       {logs.length === 0 ? (
-        <div className="rounded-2xl border border-[#DDE2D8] bg-white p-10 text-center text-sm text-[#617168]">
-          No agent executions recorded yet. Submit a report to observe the collaborative pipeline.
-        </div>
+        <EmptyState
+          title="No agent executions recorded yet"
+          description="Submit a lost or found report to observe the five-agent investigation pipeline."
+        />
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-[#DDE2D8] bg-white">
           <table className="w-full divide-y divide-[#DDE2D8] text-left text-xs">
             <thead className="bg-[#F0F2EB] text-[#526259]">
               <tr>
-                <th className="px-3 py-3 font-semibold">Agent</th>
-                <th className="px-3 py-3 font-semibold">Case</th>
-                <th className="hidden px-3 py-3 font-semibold md:table-cell">Trigger</th>
-                <th className="px-3 py-3 font-semibold">Outcome</th>
-                <th className="px-3 py-3 font-semibold">Status</th>
-                <th className="hidden px-3 py-3 font-semibold sm:table-cell">Duration</th>
-                <th className="px-3 py-3 font-semibold text-right">Time</th>
+                <th scope="col" className="px-3 py-3 font-semibold">Agent</th>
+                <th scope="col" className="px-3 py-3 font-semibold">Case</th>
+                <th scope="col" className="hidden px-3 py-3 font-semibold md:table-cell">Trigger</th>
+                <th scope="col" className="px-3 py-3 font-semibold">Outcome</th>
+                <th scope="col" className="px-3 py-3 font-semibold">Status</th>
+                <th scope="col" className="hidden px-3 py-3 font-semibold sm:table-cell">Duration</th>
+                <th scope="col" className="px-3 py-3 font-semibold text-right">Time</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#DDE2D8]">

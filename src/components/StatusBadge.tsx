@@ -80,10 +80,11 @@ const STATUS_MAP: Record<
   },
 };
 
-export function StatusBadge({ status }: { status: ReportStatus | string }) {
-  const entry = STATUS_MAP[status] || STATUS_MAP.open;
+export function StatusBadge({ status }: { status?: ReportStatus | string }) {
+  const safeStatus = status || 'open';
+  const entry = STATUS_MAP[safeStatus] || STATUS_MAP.open;
   const Icon = entry.icon;
-  const label = entry.label || status.replace(/_/g, ' ');
+  const label = entry.label || safeStatus.replace(/_/g, ' ');
   return (
     <span
       className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize ${entry.style}`}

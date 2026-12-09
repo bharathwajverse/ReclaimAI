@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { CheckCircle2, KeyRound, MapPin, PackageCheck } from 'lucide-react';
 import { apiFetch } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
+import { EmptyState, ErrorAlert, LoadingState, PageHeader } from '../components/PageState';
 import { StatusBadge } from '../components/StatusBadge';
 import type { ClaimRecord, RecoveryRecord } from '../../shared/types';
 
@@ -29,24 +30,37 @@ export function RecoveryPage() {
   const [redeemInputs, setRedeemInputs] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
   async function loadAll() {
-    try {
-      const [recRes, claims] = await Promise.all([
-        apiFetch<RecoveryRecord[]>('/api/recoveries'),
-        apiFetch<ClaimRecord[]>('/api/claims'),
-      ]);
-      setRecoveries(recRes);
-      setApprovedClaims(claims.filter((c) => c.status === 'approved'));
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load recovery center');
-    } finally {
-      setLoading(false);
-    }
+    const [recRes, claims] = await Promise.all([
+      apiFetch<RecoveryRecord[]>('/api/recoveries'),
+      apiFetch<ClaimRecord[]>('/api/claims'),
+    ]);
+    setRecoveries(recRes);
+    setApprovedClaims(claims.filter((c) => c.status === 'approved'));
   }
 
   useEffect(() => {
-    loadAll();
+    let cancelled = false;
+    Promise.all([
+      apiFetch<RecoveryRecord[]>('/api/recoveries'),
+      apiFetch<ClaimRecord[]>('/api/claims'),
+    ])
+      .then(([recRes, claims]) => {
+        if (cancelled) return;
+        setRecoveries(recRes);
+        setApprovedClaims(claims.filter((c) => c.status === 'approved'));
+      })
+      .catch((err) => {
+        if (!cancelled) setError(err instanceof Error ? err.message : 'Failed to load recovery center');
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   async function handleIssueCode(claimId: string) {
@@ -61,6 +75,7 @@ export function RecoveryPage() {
       );
       if (res.oneTimeCode) {
         setIssuedCode({ recoveryId: res.recovery.id, code: res.oneTimeCode });
+        setStatusMessage(`One-time handover code issued for ${selectedLocation}.`);
       }
       await loadAll();
     } catch (err) {
@@ -76,6 +91,7 @@ export function RecoveryPage() {
         method: 'POST',
         body: JSON.stringify({ code: redeemInputs[recoveryId] || '' }),
       });
+      setStatusMessage(`Recovery ${recoveryId} verified and completed.`);
       await loadAll();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Handover code rejected');
@@ -83,23 +99,20 @@ export function RecoveryPage() {
   }
 
   if (loading) {
-    return <div className="py-12 text-center text-sm text-[#617168]">Loading recovery center...</div>;
+    return <LoadingState message="Loading recovery center..." />;
   }
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="font-display text-2xl font-bold text-[#17251F] sm:text-3xl">
-          Recovery center
-        </h1>
-        <p className="mt-1 text-sm text-[#617168]">
-          Secure campus handover tracking with SHA-256 hashed, expiring single-use recovery codes.
-        </p>
-      </div>
+      <PageHeader
+        title="Recovery center"
+        subtitle="Secure campus handover tracking with SHA-256 hashed, expiring single-use recovery codes."
+      />
 
-      {error && (
-        <div role="alert" className="rounded-xl border border-[#F3C5C0] bg-[#FCE8E6] p-4 text-sm text-[#A83232]">
-          {error}
+      <ErrorAlert message={error} />
+      {statusMessage && (
+        <div role="status" aria-live="polite" className="rounded-xl border border-[#C5DEC1] bg-[#E5F0E3] p-4 text-sm text-[#236344]">
+          {statusMessage}
         </div>
       )}
 
@@ -167,9 +180,10 @@ export function RecoveryPage() {
           Active &amp; completed recoveries
         </h2>
         {recoveries.length === 0 ? (
-          <div className="rounded-2xl border border-[#DDE2D8] bg-white p-10 text-center text-sm text-[#617168]">
-            No recovery handovers scheduled yet.
-          </div>
+          <EmptyState
+            title="No recovery handovers scheduled yet"
+            description="Approved claims appear above so you can pick a safe campus desk and generate a single-use code."
+          />
         ) : (
           recoveries.map((rec) => {
             const canRedeem =

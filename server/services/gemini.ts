@@ -32,6 +32,19 @@ const AssessmentSchema = z.object({
   discrepancies: z.array(z.string()).default([]),
 });
 
+const QuestionsSchema = z.object({
+  questions: z
+    .array(
+      z.object({
+        id: z.string().min(1).max(32),
+        prompt: z.string().min(10).max(220),
+        category: z.enum(['marking', 'contents', 'accessory', 'identifier', 'context']),
+      })
+    )
+    .min(1)
+    .max(3),
+});
+
 export interface GeminiGateway {
   analyzeItem(input: {
     itemName: string;
@@ -43,6 +56,12 @@ export interface GeminiGateway {
     imageBuffer?: Buffer;
     imageMimeType?: string;
   }): Promise<PerceptionAttributes>;
+
+  generateVerificationQuestions?(input: {
+    itemName: string;
+    category: string;
+    confidentialEvidence: string;
+  }): Promise<VerificationQuestion[]>;
 
   assessOwnershipAnswers(input: {
     itemSummary: string;
@@ -68,15 +87,20 @@ async function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
   }
 }
 
-class LiveGeminiGateway implements GeminiGateway {
+export class LiveGeminiGateway implements GeminiGateway {
   private client: GoogleGenAI | null = null;
 
+  constructor(customClient?: GoogleGenAI | null) {
+    if (customClient !== undefined) {
+      this.client = customClient;
+    }
+  }
+
   private getClient(): GoogleGenAI | null {
+    if (this.client) return this.client;
     const config = loadConfig();
     if (!config.geminiApiKey || config.isTest) return null;
-    if (!this.client) {
-      this.client = new GoogleGenAI({ apiKey: config.geminiApiKey });
-    }
+    this.client = new GoogleGenAI({ apiKey: config.geminiApiKey });
     return this.client;
   }
 
@@ -174,6 +198,63 @@ class LiveGeminiGateway implements GeminiGateway {
       const msg = err instanceof Error ? err.message : String(err);
       console.error('GEMINI_ANALYZE_ERR:', msg.slice(0, 180));
       return this.fallbackPerception(input, `${config.geminiModel}-fallback`);
+    }
+  }
+
+  async generateVerificationQuestions(input: {
+    itemName: string;
+    category: string;
+    confidentialEvidence: string;
+  }): Promise<VerificationQuestion[]> {
+    const config = loadConfig();
+    const client = this.getClient();
+    if (!client || !input.confidentialEvidence.trim()) return [];
+
+    const prompt = [
+      'You are the Ownership Verification Agent for ReclaimAI.',
+      'Generate 1 to 3 targeted ownership verification questions based on the confidential finder evidence.',
+      'CRITICAL SECURITY RULE: NEVER reveal, hint at, or include ANY specific words, colors, numbers, initials, or items from the confidential evidence inside the question prompt.',
+      'Ask open-ended questions so only the true owner can supply the matching detail.',
+      `Item: ${sanitizeForPrompt(input.itemName, 100)} (${sanitizeForPrompt(input.category, 40)})`,
+      `Confidential Evidence: ${sanitizeForPrompt(input.confidentialEvidence, 500)}`,
+    ].join('\n');
+
+    try {
+      const response = await withTimeout(
+        client.models.generateContent({
+          model: config.geminiModel,
+          contents: prompt,
+          config: {
+            responseMimeType: 'application/json',
+            responseSchema: {
+              type: Type.OBJECT,
+              properties: {
+                questions: {
+                  type: Type.ARRAY,
+                  items: {
+                    type: Type.OBJECT,
+                    properties: {
+                      id: { type: Type.STRING },
+                      prompt: { type: Type.STRING },
+                      category: {
+                        type: Type.STRING,
+                        enum: ['marking', 'contents', 'accessory', 'identifier', 'context'],
+                      },
+                    },
+                    required: ['id', 'prompt', 'category'],
+                  },
+                },
+              },
+              required: ['questions'],
+            },
+          },
+        }),
+        GEMINI_TIMEOUT_MS
+      );
+      const raw = JSON.parse(response.text || '{}');
+      return QuestionsSchema.parse(raw).questions;
+    } catch {
+      return [];
     }
   }
 

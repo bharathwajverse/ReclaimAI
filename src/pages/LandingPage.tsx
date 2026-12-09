@@ -13,16 +13,7 @@ import {
 } from 'lucide-react';
 import { apiFetch } from '../lib/api';
 import { BrandMark } from '../components/BrandMark';
-import { StatusBadge } from '../components/StatusBadge';
-import type { AgentLogRecord, DashboardStats, MatchRecord, Report } from '../../shared/types';
-
-interface DemoPayload {
-  isDemo: true;
-  stats: DashboardStats;
-  reports: Report[];
-  matches: MatchRecord[];
-  agentLogs: AgentLogRecord[];
-}
+import { DemoWalkthrough, type DemoPayload } from '../components/DemoWalkthrough';
 
 export function LandingPage() {
   const [demo, setDemo] = useState<DemoPayload | null>(null);
@@ -217,74 +208,7 @@ export function LandingPage() {
         </section>
 
         {/* Expandable Interactive Demo Details */}
-        {showDemo && demo && (
-          <section
-            aria-label="Interactive synthetic demo details"
-            className="mx-auto max-w-[1280px] px-4 pb-14 sm:px-6 lg:px-8"
-          >
-            <div className="rounded-2xl border border-[#DDE2D8] bg-white p-5 sm:p-6">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#DDE2D8] pb-4">
-                <div>
-                  <span className="inline-block rounded-full bg-[#FFF1D6] px-2.5 py-0.5 text-xs font-semibold text-[#805716]">
-                    Isolated Synthetic Demo
-                  </span>
-                  <h2 className="mt-2 font-display text-xl font-bold text-[#17251F]">
-                    Full Investigation Walkthrough
-                  </h2>
-                </div>
-                <Link
-                  to="/auth"
-                  className="rounded-lg bg-[#153F35] px-4 py-2 text-xs font-semibold text-white transition-colors duration-150 hover:bg-[#0F3028]"
-                >
-                  Open live workspace
-                </Link>
-              </div>
-
-              <div className="mt-5 grid gap-4 md:grid-cols-3">
-                {demo.reports.slice(0, 2).map((r) => (
-                  <div key={r.id} className="rounded-xl border border-[#DDE2D8] bg-[#F7F7F2] p-4">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-semibold uppercase tracking-wide text-[#153F35]">
-                        {r.type} report
-                      </span>
-                      <StatusBadge status={r.status} />
-                    </div>
-                    <h3 className="mt-2 text-sm font-bold text-[#17251F]">{r.itemName}</h3>
-                    <p className="mt-1 text-xs text-[#526259]">{r.description}</p>
-                  </div>
-                ))}
-
-                {demoMatch && (
-                  <div className="rounded-xl border border-[#DDE2D8] bg-[#F0F2EB] p-4">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-semibold text-[#153F35]">Explainable ranking</span>
-                      <span className="font-display text-lg font-extrabold tabular-nums text-[#153F35]">
-                        {demoMatch.breakdown.overallScore}%
-                      </span>
-                    </div>
-                    <p className="mt-1.5 text-xs text-[#17251F]">{demoMatch.breakdown.explanation}</p>
-                  </div>
-                )}
-              </div>
-
-              <div className="mt-5 space-y-2">
-                <div className="text-xs font-semibold uppercase tracking-wider text-[#526259]">
-                  Seeded Agent Execution Trail
-                </div>
-                {demo.agentLogs.map((log) => (
-                  <div
-                    key={log.id}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#DDE2D8] bg-[#F7F7F2] px-3.5 py-2 text-xs"
-                  >
-                    <span className="font-semibold text-[#17251F]">{log.agentName}</span>
-                    <span className="text-[#526259]">{log.resultSummary}</span>
-                    <StatusBadge status={log.status} />
-                  </div>
-                ))}
-              </div>
-            </div>
-          </section>
-        )}
+        {showDemo && demo && <DemoWalkthrough demo={demo} />}
 
         {/* How It Works */}
         <section id="how-it-works" className="border-t border-[#DDE2D8] bg-white py-16">

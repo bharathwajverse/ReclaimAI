@@ -4,6 +4,7 @@ import { AlertTriangle, CheckCircle2, Info, ShieldCheck, X } from 'lucide-react'
 import { apiFetch } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 import { AuthorizedImage } from '../components/AuthorizedImage';
+import { EmptyState, ErrorAlert, LoadingState, PageHeader } from '../components/PageState';
 import { StatusBadge } from '../components/StatusBadge';
 import type { MatchRecord, Report } from '../../shared/types';
 
@@ -18,6 +19,7 @@ export function MatchesPage() {
   const [matches, setMatches] = useState<EnrichedMatch[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -48,6 +50,7 @@ export function MatchesPage() {
         method: 'POST',
       });
       setMatches((prev) => prev.map((m) => (m.id === matchId ? { ...m, status: updated.status } : m)));
+      setStatusMessage(`Match ${matchId} marked as not a match.`);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not dismiss match');
     } finally {
@@ -56,30 +59,28 @@ export function MatchesPage() {
   }
 
   if (loading) {
-    return <div className="py-12 text-center text-sm text-[#617168]">Loading AI matches...</div>;
+    return <LoadingState message="Loading AI matches..." />;
   }
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="font-display text-2xl font-bold text-[#17251F] sm:text-3xl">
-          AI matches &amp; evidence comparison
-        </h1>
-        <p className="mt-1 text-sm text-[#617168]">
-          Side-by-side investigation view. Match scores reflect similarity ranking and do not establish ownership.
-        </p>
-      </div>
+      <PageHeader
+        title="AI matches & evidence comparison"
+        subtitle="Side-by-side investigation view. Match scores reflect similarity ranking and do not establish ownership."
+      />
 
-      {error && (
-        <div role="alert" className="rounded-xl border border-[#F3C5C0] bg-[#FCE8E6] p-4 text-sm text-[#A83232]">
-          {error}
+      <ErrorAlert message={error} />
+      {statusMessage && (
+        <div role="status" aria-live="polite" className="rounded-xl border border-[#C5DEC1] bg-[#E5F0E3] p-4 text-sm text-[#236344]">
+          {statusMessage}
         </div>
       )}
 
       {matches.length === 0 ? (
-        <div className="rounded-2xl border border-[#DDE2D8] bg-white p-10 text-center text-sm text-[#617168]">
-          No candidate matches found for your reports yet.
-        </div>
+        <EmptyState
+          title="No candidate matches yet"
+          description="Submit a lost or found report to run bidirectional Gemini matching."
+        />
       ) : (
         <div className="space-y-6">
           {matches.map((m) => (

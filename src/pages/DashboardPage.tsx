@@ -10,6 +10,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { apiFetch } from '../lib/api';
+import { ErrorAlert, LoadingState, PageHeader } from '../components/PageState';
 import { StatusBadge } from '../components/StatusBadge';
 import type { AgentLogRecord, DashboardStats, MatchRecord, Report } from '../../shared/types';
 
@@ -34,15 +35,11 @@ export function DashboardPage() {
   }, []);
 
   if (loading) {
-    return <div className="py-12 text-center text-sm text-[#617168]">Loading your recovery workspace...</div>;
+    return <LoadingState message="Loading your recovery workspace..." />;
   }
 
   if (error || !data) {
-    return (
-      <div role="alert" className="rounded-xl border border-[#F3C5C0] bg-[#FCE8E6] p-4 text-sm text-[#A83232]">
-        {error || 'Unable to load workspace.'}
-      </div>
-    );
+    return <ErrorAlert message={error || 'Unable to load workspace.'} />;
   }
 
   const summaryItems = [
@@ -57,31 +54,27 @@ export function DashboardPage() {
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="font-display text-2xl font-bold text-[#17251F] sm:text-3xl">
-            Your recovery workspace
-          </h1>
-          <p className="mt-1 text-sm text-[#617168]">
-            Track your belongings and take the next step toward recovery.
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2.5">
-          <Link
-            to="/report-lost"
-            className="inline-flex h-11 items-center gap-2 rounded-[10px] bg-[#153F35] px-4 text-sm font-semibold text-white hover:bg-[#0F3028]"
-          >
-            <Plus className="h-4 w-4" aria-hidden="true" />
-            Report lost item
-          </Link>
-          <Link
-            to="/report-found"
-            className="inline-flex h-11 items-center rounded-[10px] border border-[#DDE2D8] bg-white px-4 text-sm font-semibold text-[#17251F] hover:bg-[#F0F2EB]"
-          >
-            I found something
-          </Link>
-        </div>
-      </div>
+      <PageHeader
+        title="Your recovery workspace"
+        subtitle="Track your belongings and take the next step toward recovery."
+        actions={
+          <>
+            <Link
+              to="/report-lost"
+              className="inline-flex h-11 items-center gap-2 rounded-[10px] bg-[#153F35] px-4 text-sm font-semibold text-white hover:bg-[#0F3028]"
+            >
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              Report lost item
+            </Link>
+            <Link
+              to="/report-found"
+              className="inline-flex h-11 items-center rounded-[10px] border border-[#DDE2D8] bg-white px-4 text-sm font-semibold text-[#17251F] hover:bg-[#F0F2EB]"
+            >
+              I found something
+            </Link>
+          </>
+        }
+      />
 
       {/* Top-level Summary */}
       <div className="grid gap-4 sm:grid-cols-3">

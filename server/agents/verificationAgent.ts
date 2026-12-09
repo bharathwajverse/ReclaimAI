@@ -14,10 +14,55 @@ import { runNotificationAgent } from './notificationAgent.js';
 
 const MAX_VERIFICATION_ATTEMPTS = 3;
 
-function buildQuestionsFromEvidence(
+export function containsPrivateEvidenceLeak(prompt: string, evidence: PrivateEvidence | null): boolean {
+  if (!evidence) return false;
+  const rawEvidence = [
+    evidence.confidentialDetails,
+    evidence.hiddenMarkings,
+    evidence.serialOrIdHint,
+  ]
+    .filter(Boolean)
+    .join(' ')
+    .toLowerCase();
+
+  // Common English stopwords that should not count as leaks
+  const safeWords = new Set(['with', 'from', 'inside', 'there', 'that', 'this', 'near', 'left', 'right', 'label', 'sticker', 'serial', 'number', 'ends', 'pocket', 'case']);
+  const tokens = rawEvidence
+    .split(/[^a-z0-9]+/)
+    .filter((t) => t.length >= 4 && !safeWords.has(t));
+
+  const normalizedPrompt = prompt.toLowerCase();
+  return tokens.some((token) => normalizedPrompt.includes(token));
+}
+
+async function buildQuestionsFromEvidence(
   foundReport: Report,
   evidence: PrivateEvidence | null
-): VerificationQuestion[] {
+): Promise<VerificationQuestion[]> {
+  if (evidence) {
+    const gateway = getGeminiGateway();
+    if (gateway.generateVerificationQuestions) {
+      const evidenceText = [
+        evidence.confidentialDetails,
+        evidence.hiddenMarkings,
+        evidence.serialOrIdHint,
+      ]
+        .filter(Boolean)
+        .join(' | ');
+      const aiQuestions = await gateway.generateVerificationQuestions({
+        itemName: foundReport.itemName,
+        category: foundReport.category,
+        confidentialEvidence: evidenceText,
+      });
+      const safeAiQuestions = aiQuestions.filter(
+        (q) => !containsPrivateEvidenceLeak(q.prompt, evidence)
+      );
+      if (safeAiQuestions.length > 0) {
+        return safeAiQuestions;
+      }
+    }
+  }
+
   const questions: VerificationQuestion[] = [];
 
   if (evidence?.hiddenMarkings) {
@@ -69,7 +114,7 @@ export async function initiateVerificationClaim(
   if (!foundReport) throw new Error('Found report not found.');
 
   const evidence = await store.getPrivateEvidence(foundReport.id);
-  const questions = buildQuestionsFromEvidence(foundReport, evidence);
+  const questions = await buildQuestionsFromEvidence(foundReport, evidence);
   const now = new Date().toISOString();
 
   const claim: ClaimRecord = {

@@ -53,8 +53,11 @@ export function createVerificationRateLimiter(max = 15): RequestHandler {
  * Neutralize prompt-injection patterns in untrusted user text before passing to Gemini.
  */
 export function sanitizeForPrompt(input: string, maxLength = 800): string {
-  const cleaned = input
-    .replace(/[\u0000-\u001F\u007F]/g, ' ')
+  const withoutControls = Array.from(input, (ch) => {
+    const code = ch.charCodeAt(0);
+    return code < 32 || code === 127 ? ' ' : ch;
+  }).join('');
+  const cleaned = withoutControls
     .replace(/(ignore\s+(all\s+)?previous\s+instructions|system\s*:|assistant\s*:|developer\s*:)/gi, '[filtered]')
     .trim();
   return cleaned.slice(0, maxLength);

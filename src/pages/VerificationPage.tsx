@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { CheckCircle, Lock, ShieldCheck, XCircle } from 'lucide-react';
 import { apiFetch } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
+import { EmptyState, ErrorAlert, LoadingState, PageHeader } from '../components/PageState';
 import { StatusBadge } from '../components/StatusBadge';
 import type { ClaimRecord } from '../../shared/types';
 
@@ -12,22 +13,25 @@ export function VerificationPage() {
   const [claims, setClaims] = useState<ClaimRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [answerDrafts, setAnswerDrafts] = useState<Record<string, Record<string, string>>>({});
   const [busyId, setBusyId] = useState<string | null>(null);
 
-  async function loadClaims() {
-    try {
-      const data = await apiFetch<ClaimRecord[]>('/api/claims');
-      setClaims(data);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load ownership claims');
-    } finally {
-      setLoading(false);
-    }
-  }
-
   useEffect(() => {
-    loadClaims();
+    let cancelled = false;
+    apiFetch<ClaimRecord[]>('/api/claims')
+      .then((data) => {
+        if (!cancelled) setClaims(data);
+      })
+      .catch((err) => {
+        if (!cancelled) setError(err instanceof Error ? err.message : 'Failed to load ownership claims');
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   async function handleSubmitAnswers(e: React.FormEvent, claim: ClaimRecord) {
@@ -45,6 +49,7 @@ export function VerificationPage() {
         body: JSON.stringify({ answers }),
       });
       setClaims((prev) => prev.map((c) => (c.id === claim.id ? updated : c)));
+      setStatusMessage(`Answers evaluated for claim ${claim.id}. Status: ${updated.status.replace(/_/g, ' ')}.`);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to submit answers');
     } finally {
@@ -61,6 +66,7 @@ export function VerificationPage() {
         body: JSON.stringify({ decision }),
       });
       setClaims((prev) => prev.map((c) => (c.id === claimId ? updated : c)));
+      setStatusMessage(`Claim ${claimId} marked as ${decision}.`);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to decide claim');
     } finally {
@@ -69,30 +75,28 @@ export function VerificationPage() {
   }
 
   if (loading) {
-    return <div className="py-12 text-center text-sm text-[#617168]">Loading ownership claims...</div>;
+    return <LoadingState message="Loading ownership claims..." />;
   }
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
-      <div>
-        <h1 className="font-display text-2xl font-bold text-[#17251F] sm:text-3xl">
-          Ownership verification
-        </h1>
-        <p className="mt-1 text-sm text-[#617168]">
-          Private questions help confirm the rightful owner without exposing confidential finder details. Final approval is granted by the finder or campus staff.
-        </p>
-      </div>
+      <PageHeader
+        title="Ownership verification"
+        subtitle="Private questions help confirm the rightful owner without exposing confidential finder details. Final approval is granted by the finder or campus staff."
+      />
 
-      {error && (
-        <div role="alert" className="rounded-xl border border-[#F3C5C0] bg-[#FCE8E6] p-4 text-sm text-[#A83232]">
-          {error}
+      <ErrorAlert message={error} />
+      {statusMessage && (
+        <div role="status" aria-live="polite" className="rounded-xl border border-[#C5DEC1] bg-[#E5F0E3] p-4 text-sm text-[#236344]">
+          {statusMessage}
         </div>
       )}
 
       {claims.length === 0 ? (
-        <div className="rounded-2xl border border-[#DDE2D8] bg-white p-10 text-center text-sm text-[#617168]">
-          No active ownership claims. Start verification from an AI match first.
-        </div>
+        <EmptyState
+          title="No active ownership claims"
+          description="Start ownership verification from an AI match candidate first."
+        />
       ) : (
         <div className="space-y-5">
           {claims.map((claim) => {
@@ -118,7 +122,10 @@ export function VerificationPage() {
                   <StatusBadge status={claim.status} />
                 </div>
 
-                <div className="mt-4 flex items-center gap-2 rounded-xl border border-[#DDE2D8] bg-[#F7F7F2] px-3.5 py-2.5 text-xs text-[#617168]">
+                <div
+                  id={`hint_${claim.id}`}
+                  className="mt-4 flex items-center gap-2 rounded-xl border border-[#DDE2D8] bg-[#F7F7F2] px-3.5 py-2.5 text-xs text-[#617168]"
+                >
                   <Lock className="h-3.5 w-3.5 shrink-0 text-[#153F35]" aria-hidden="true" />
                   <span>
                     Confidential finder evidence is never shared. These questions check details only the owner would know.
@@ -142,6 +149,7 @@ export function VerificationPage() {
                             id={`${claim.id}_${q.id}`}
                             type="text"
                             required
+                            aria-describedby={`hint_${claim.id}`}
                             value={answerDrafts[claim.id]?.[q.id] || ''}
                             onChange={(e) =>
                               setAnswerDrafts((prev) => ({
