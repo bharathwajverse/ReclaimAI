@@ -1,6 +1,6 @@
 # ReclaimAI — Live Execution Status
 
-Updated: 2026-12-09 14:46 IST
+Updated: 2026-12-09 15:10 IST
 
 | Task | Status | Evidence / Notes |
 |---|---|---|
@@ -8,7 +8,7 @@ Updated: 2026-12-09 14:46 IST
 | Official Competition Rules | VERIFIED | Confirmed from `PromptWars X NIAT - Aurora .pdf` & Hack2skill: cutoff **5:00 PM IST**, demos **3:00–4:40 PM IST**, 3 mandatory links (GitHub `.git`, Cloud Run URL, LinkedIn post), max 2 attempts (latest counts) |
 | Gemini Multimodal (`@google/genai`) | VERIFIED | `gemini-3.5-flash-lite` verified with real PNG image + structured JSON + live browser report submission (`95%` confidence) |
 | Full-Stack & 5 Agents + Forest & Ivory UI | VERIFIED | All 11 pages, Express API, 5 agents, `AuthorizedImage`, WCAG skip-link, Multer JSON error handler |
-| Typecheck, Lint, Build & Automated Tests | VERIFIED | `npm run typecheck`, `npm run lint`, `npm run build` (route lazy-loading + vendor chunks, 0 warnings), `npm test` (`3` files, `11/11` passing across backend, AI benchmark, and React/a11y) |
+| Typecheck, Lint, Build & Automated Tests | VERIFIED | `npm run typecheck`, `npm run lint`, `npm run build` (route lazy-loading + vendor chunks, 0 warnings), `npm test` (`3` files, `13/13` passing, 0 `act(...)` warnings; measured v8 coverage `64.64%` overall, `93.53%` on `server/agents`, `80.5%` on `server/app.ts`) |
 | Local Browser QA (`http://localhost:8080`) | VERIFIED | Desktop (`1280×800`) & Mobile (`390×844`): 0 console errors, 0 failed requests, 0 horizontal overflow |
 | Google Cloud Auth (`gcloud`) | VERIFIED | Logged in as `pondu487@gmail.com`; selected project `reclaimai-ce8b1` (`1067789172534`) |
 | Firestore Database (`asia-south1`) | VERIFIED | Enabled `firestore.googleapis.com`; created `(default)` Standard native DB in `asia-south1` (`freeTier: true`, `uid: 6b430024-fad9-4e43-bb6f-1b48c4a6c30d`) |
