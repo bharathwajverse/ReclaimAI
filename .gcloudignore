@@ -1,0 +1,16 @@
+.git
+.gitignore
+node_modules/
+coverage/
+tests/
+*.test.ts
+*.test.tsx
+.env
+.env.*
+!.env.example
+uploads/
+tmp/
+*.log
+EXECUTION_STATUS.md
+docs/
+README.md

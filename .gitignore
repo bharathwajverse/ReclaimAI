@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+*service-account*.json
+*credentials*.json
+firebase-adminsdk*.json
+
+# Build & Runtime Outputs
+dist/
+build/
+coverage/
+.vite/
+uploads/
+tmp/
+*.log
+npm-debug.log*
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
